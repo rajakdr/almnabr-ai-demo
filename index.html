@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AlMnabr ERP — AI Project Assistant</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --primary:#0A7A55; --primary-light:#E6F5EF; --primary-mid:#1AAF78;
+    --accent:#F4A923; --accent-light:#FEF6E4;
+    --danger:#E84040; --danger-light:#FEF0F0;
+    --sidebar-bg:#0D1B2A; --sidebar-text:#A8B8C8;
+    --chat-bg:#F4F6F9; --card-bg:#FFFFFF;
+    --text-main:#111827; --text-muted:#6B7280; --text-hint:#9CA3AF;
+    --border:#E5E9EF;
+    --shadow-sm:0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md:0 4px 12px rgba(0,0,0,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(--sidebar-bg)}
+
+  .app-shell{display:flex;height:100vh;overflow:hidden}
+
+  /* ── Sidebar ── */
+  .sidebar{width:250px;min-width:250px;background:var(--sidebar-bg);display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,0.06)}
+  .sb-brand{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:10px}
+  .brand-icon{width:34px;height:34px;border-radius:9px;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .brand-icon i{color:#fff;font-size:16px}
+  .brand-name{font-size:14px;font-weight:700;color:#fff;letter-spacing:-0.3px}
+  .brand-sub{font-size:10px;color:var(--sidebar-text);margin-top:1px}
+  .sb-user{padding:12px 18px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:10px}
+  .uavatar{width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+  .uname{font-size:13px;font-weight:600;color:#fff}
+  .urole{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;background:rgba(26,175,120,0.15);color:var(--primary-mid);font-size:10px;font-weight:600;margin-top:2px}
+  .sb-section{padding:14px 18px 5px;font-size:10px;font-weight:700;letter-spacing:1.2px;color:rgba(168,184,200,0.45);text-transform:uppercase}
+  .proj-item{display:flex;align-items:center;gap:9px;padding:8px 18px;cursor:pointer;transition:background .15s;position:relative}
+  .proj-item:hover{background:rgba(255,255,255,0.04)}
+  .proj-item.active{background:rgba(26,175,120,0.1)}
+  .proj-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary-mid);border-radius:0 2px 2px 0}
+  .pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .pname{font-size:12px;font-weight:600;color:rgba(255,255,255,0.85)}
+  .pid{font-size:10px;color:var(--sidebar-text);margin-top:1px}
+  .pbadge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:auto;flex-shrink:0}
+  .hist-item{display:flex;align-items:center;gap:8px;padding:7px 18px;cursor:pointer;transition:background .15s}
+  .hist-item:hover{background:rgba(255,255,255,0.04)}
+  .hist-item i{font-size:13px;color:rgba(168,184,200,0.35)}
+  .hist-item span{font-size:11px;color:rgba(168,184,200,0.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-bottom{margin-top:auto;border-top:1px solid rgba(255,255,255,0.07);padding:8px}
+  .sb-btn{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--sidebar-text);font-size:12px;transition:all .15s}
+  .sb-btn:hover{background:rgba(255,255,255,0.06);color:#fff}
+  .sb-btn i{font-size:15px}
+
+  /* ── Chat main ── */
+  .chat-main{flex:1;display:flex;flex-direction:column;background:var(--chat-bg);overflow:hidden;min-width:0}
+
+  .topbar{background:var(--card-bg);border-bottom:1px solid var(--border);padding:13px 22px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-sm);flex-shrink:0}
+  .topbar-left{display:flex;align-items:center;gap:10px}
+  .ai-dot{width:8px;height:8px;border-radius:50%;background:var(--primary-mid);box-shadow:0 0 0 3px rgba(26,175,120,0.18);flex-shrink:0}
+  .topbar-title{font-size:14px;font-weight:700;color:var(--text-main)}
+  .topbar-sub{font-size:11px;color:var(--text-muted);margin-top:1px}
+  .topbar-actions{display:flex;gap:6px}
+  .tbtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;color:var(--text-muted);cursor:pointer;transition:all .15s;font-size:14px}
+  .tbtn:hover{background:var(--primary-light);color:var(--primary);border-color:rgba(10,122,85,0.3)}
+
+  /* ── Messages scroll area ── */
+  .messages-wrap{flex:1;overflow-y:auto;overflow-x:hidden;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+  .messages-wrap::-webkit-scrollbar{width:4px}
+  .messages-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+  /* ── Message rows ── */
+  .msg-row{display:flex;gap:9px;animation:fadeUp .22s ease;width:100%}
+  .msg-row.user{flex-direction:row-reverse}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  .mavatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px}
+  .mavatar.ai{background:var(--primary-light);color:var(--primary);border:1px solid rgba(10,122,85,0.12)}
+  .mavatar.user{background:var(--primary);color:#fff}
+
+  .msg-content{display:flex;flex-direction:column;gap:6px;max-width:75%;min-width:0}
+  .msg-row.user .msg-content{align-items:flex-end}
+
+  .bubble{padding:10px 14px;border-radius:16px;font-size:13.5px;line-height:1.6;color:var(--text-main);word-break:break-word}
+  .bubble.ai{background:var(--card-bg);border:1px solid var(--border);border-top-left-radius:4px;box-shadow:var(--shadow-sm)}
+  .bubble.user{background:var(--primary);color:#fff;border-top-right-radius:4px}
+  .bubble.thinking{color:var(--text-muted);font-style:italic;font-size:12.5px;border-style:dashed}
+  .thinking-dots::after{content:'';animation:dots 1.4s infinite}
+  @keyframes dots{0%,20%{content:'.'}40%{content:'..'}60%,100%{content:'...'}}
+
+  /* ── Project card (inside msg-content, NOT inside bubble) ── */
+  .project-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-md);width:100%}
+  .pc-head{padding:13px 15px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .pc-title{font-size:14px;font-weight:700;color:var(--text-main)}
+  .pc-id{font-size:11px;color:var(--text-muted);margin-top:2px}
+  .pc-body{padding:14px 15px}
+  .prog-header{display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin-bottom:5px}
+  .prog-header span:first-child{color:var(--text-muted)}
+  .prog-header span:last-child{color:var(--primary)}
+  .prog-track{height:6px;border-radius:3px;background:var(--primary-light);overflow:hidden;margin-bottom:13px}
+  .prog-fill{height:100%;border-radius:3px;background:var(--primary-mid)}
+  .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .meta-item{background:#F7F9FC;border-radius:8px;padding:8px 10px}
+  .meta-label{font-size:10px;font-weight:600;color:var(--text-hint);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+  .meta-value{font-size:12px;font-weight:600;color:var(--text-main)}
+  .issues{border-top:1px solid var(--border);padding-top:10px}
+  .issue{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--text-muted);padding:3px 0}
+  .issue i{color:var(--danger);font-size:13px;margin-top:1px;flex-shrink:0}
+  .sbadge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0}
+  .bwarn{background:var(--accent-light);color:#92610A}
+  .bok{background:var(--primary-light);color:var(--primary)}
+  .bdanger{background:var(--danger-light);color:var(--danger)}
+
+  /* ── Welcome card ── */
+  .welcome-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow-sm);width:100%}
+  .wc-title{font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:3px}
+  .wc-sub{font-size:12px;color:var(--text-muted);margin-bottom:10px}
+  .qa{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:#F7F9FC;cursor:pointer;margin-bottom:7px;transition:all .15s}
+  .qa:last-child{margin-bottom:0}
+  .qa:hover{border-color:var(--primary);background:var(--primary-light)}
+  .qa-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .qa-main{font-size:12px;font-weight:600;color:var(--text-main)}
+  .qa-sub{font-size:11px;color:var(--text-muted)}
+
+  /* ── Suggestions ── */
+  .suggestions{padding:0 22px 10px;display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
+  .chip{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--card-bg);font-size:11px;font-weight:500;color:var(--text-muted);cursor:pointer;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+  .chip:hover{background:var(--primary-light);color:var(--primary);border-color:rgba(10,122,85,0.3);transform:translateY(-1px)}
+
+  /* ── Input bar ── */
+  .input-area{padding:10px 22px 14px;background:var(--card-bg);border-top:1px solid var(--border);flex-shrink:0}
+  .input-wrap{display:flex;align-items:center;gap:8px;background:var(--chat-bg);border:1.5px solid var(--border);border-radius:14px;padding:9px 13px;transition:border-color .2s}
+  .input-wrap:focus-within{border-color:var(--primary);background:#fff}
+  .chat-input{flex:1;border:none;background:transparent;font-size:13.5px;color:var(--text-main);outline:none;resize:none;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.5;max-height:100px}
+  .chat-input::placeholder{color:var(--text-hint)}
+  .send-btn{width:34px;height:34px;border-radius:10px;background:var(--primary);border:none;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;flex-shrink:0;transition:all .15s;font-size:14px}
+  .send-btn:hover{background:var(--primary-mid);transform:scale(1.05)}
+  .send-btn:active{transform:scale(0.97)}
+  .input-hint{font-size:10.5px;color:var(--text-hint);margin-top:5px;padding-left:2px;display:flex;align-items:center;gap:4px}
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sb-brand">
+      <div class="brand-icon"><i class="bi bi-buildings"></i></div>
+      <div>
+        <div class="brand-name">AlMnabr ERP</div>
+        <div class="brand-sub">Consulting Engineering</div>
+      </div>
+    </div>
+
+    <div class="sb-user">
+      <div class="uavatar">RA</div>
+      <div>
+        <div class="uname">Raja Ahmed</div>
+        <div class="urole"><i class="bi bi-shield-check" style="font-size:9px"></i> Project Manager</div>
+      </div>
+    </div>
+
+    <div class="sb-section">My Projects</div>
+    <div class="proj-item active" onclick="selectProject(42,'Riyadh Tower',this)">
+      <div class="pdot" style="background:#1AAF78"></div>
+      <div><div class="pname">Riyadh Tower</div><div class="pid">Project #42 · 60%</div></div>
+      <span class="pbadge" style="background:#FEF0F0;color:#A32D2D">Delayed</span>
+    </div>
+    <div class="proj-item" onclick="selectProject(67,'Jeddah Mall',this)">
+      <div class="pdot" style="background:#378ADD"></div>
+      <div><div class="pname">Jeddah Mall</div><div class="pid">Project #67 · 78%</div></div>
+      <span class="pbadge" style="background:#E6F5EF;color:#0A7A55">On Track</span>
+    </div>
+    <div class="proj-item" onclick="selectProject(103,'Dammam Bridge',this)">
+      <div class="pdot" style="background:#F4A923"></div>
+      <div><div class="pname">Dammam Bridge</div><div class="pid">Project #103 · 32%</div></div>
+      <span class="pbadge" style="background:#E6F5EF;color:#0A7A55">On Track</span>
+    </div>
+
+    <div class="sb-section" style="margin-top:6px">Recent Chats</div>
+    <div class="hist-item"><i class="bi bi-chat-left-text"></i><span>WIR submissions this week</span></div>
+    <div class="hist-item"><i class="bi bi-chat-left-text"></i><span>Budget overview Q2</span></div>
+    <div class="hist-item"><i class="bi bi-chat-left-text"></i><span>Project 67 inspection report</span></div>
+
+    <div class="sb-bottom">
+      <div class="sb-btn"><i class="bi bi-gear"></i> Settings</div>
+      <div class="sb-btn"><i class="bi bi-box-arrow-right"></i> Sign out</div>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat-main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="ai-dot"></div>
+        <div>
+          <div class="topbar-title">AI Project Assistant</div>
+          <div class="topbar-sub">Connected to AlMnabr ERP &nbsp;·&nbsp; Project Manager access &nbsp;·&nbsp; 3 projects</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="tbtn" title="Search"><i class="bi bi-search"></i></button>
+        <button class="tbtn" title="New chat" onclick="clearChat()"><i class="bi bi-pencil-square"></i></button>
+        <button class="tbtn" title="Export"><i class="bi bi-download"></i></button>
+      </div>
+    </div>
+
+    <div class="messages-wrap" id="messages">
+      <!-- Welcome message -->
+      <div class="msg-row" id="welcome-row">
+        <div class="mavatar ai"><i class="bi bi-robot" style="font-size:13px"></i></div>
+        <div class="msg-content" style="max-width:80%">
+          <div class="bubble ai">
+            Hello <strong>Raja</strong>! I'm your AI assistant for AlMnabr ERP.<br>
+            I have access to your <strong>3 projects</strong>. What would you like to know?
+          </div>
+          <div class="welcome-card">
+            <div class="wc-title">Quick actions</div>
+            <div class="wc-sub">Pick one or type your own question below.</div>
+            <div class="qa" onclick="sendText('What is the status of project 42?')">
+              <div class="qa-icon" style="background:#E6F5EF"><i class="bi bi-bar-chart-line" style="color:#0A7A55;font-size:14px"></i></div>
+              <div><div class="qa-main">Project status overview</div><div class="qa-sub">Progress, delays, issues</div></div>
+            </div>
+            <div class="qa" onclick="sendText('Show open WIR submissions for project 42')">
+              <div class="qa-icon" style="background:#FEF6E4"><i class="bi bi-file-earmark-check" style="color:#92610A;font-size:14px"></i></div>
+              <div><div class="qa-main">WIR submissions</div><div class="qa-sub">Open, pending, rejected</div></div>
+            </div>
+            <div class="qa" onclick="sendText('What is the budget status of project 42?')">
+              <div class="qa-icon" style="background:#E6F1FB"><i class="bi bi-wallet2" style="color:#185FA5;font-size:14px"></i></div>
+              <div><div class="qa-main">Budget &amp; costs</div><div class="qa-sub">Allocated, spent, forecast</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="suggestions" id="suggestions">
+      <div class="chip" onclick="sendText('What is the status of project 42?')"><i class="bi bi-bar-chart-line"></i> Project 42 status</div>
+      <div class="chip" onclick="sendText('Show open WIR submissions for project 42')"><i class="bi bi-file-earmark-check"></i> Open WIRs</div>
+      <div class="chip" onclick="sendText('What is the budget status of project 42?')"><i class="bi bi-wallet2"></i> Budget status</div>
+      <div class="chip" onclick="sendText('Compare all my projects progress')"><i class="bi bi-layers"></i> Compare projects</div>
+      <div class="chip" onclick="sendText('Who is responsible for the permit issue?')"><i class="bi bi-person-badge"></i> Permit owner</div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrap">
+        <i class="bi bi-chat-dots" style="color:var(--text-hint);font-size:15px;flex-shrink:0"></i>
+        <textarea class="chat-input" id="chatInput" rows="1" placeholder="Ask about your projects, WIRs, budgets..."></textarea>
+        <button class="send-btn" onclick="sendMessage()"><i class="bi bi-send-fill"></i></button>
+      </div>
+      <div class="input-hint"><i class="bi bi-lock-fill"></i> Secured · Only your authorized projects are accessible</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const LARAVEL_DATA = {
+  42:  { name:'Riyadh Tower',   progress:60, phase:'Structural works', due:'15 Sep 2025', budget:'57% (over)', wirs:'4 pending', delay:'14 days', status:'delayed',   contractor:'Al-Faris Group',    issues:['Material delivery delay — steel beams (floors 8–12)','Municipality permit pending — electrical works (19 days)'] },
+  67:  { name:'Jeddah Mall',    progress:78, phase:'Finishing works',  due:'20 Nov 2025', budget:'72% (normal)', wirs:'1 pending', delay:null,      status:'on-track',  contractor:'Al-Salam Contracting', issues:[] },
+  103: { name:'Dammam Bridge',  progress:32, phase:'Foundation works', due:'10 Mar 2026', budget:'28% (normal)', wirs:'2 pending', delay:null,      status:'on-track',  contractor:'Gulf Engineering Co.', issues:[] },
+};
+
+function addRow(who, contentHtml) {
+  const wrap = document.getElementById('messages');
+  const row  = document.createElement('div');
+  row.className = 'msg-row' + (who==='user' ? ' user' : '');
+
+  const avatar = who === 'user'
+    ? `<div class="mavatar user">RA</div>`
+    : `<div class="mavatar ai"><i class="bi bi-robot" style="font-size:13px"></i></div>`;
+
+  if (who === 'user') {
+    row.innerHTML = avatar + `<div class="msg-content"><div class="bubble user">${contentHtml}</div></div>`;
+  } else {
+    row.innerHTML = avatar + `<div class="msg-content" style="max-width:80%">${contentHtml}</div>`;
+  }
+
+  wrap.appendChild(row);
+  wrap.scrollTop = wrap.scrollHeight;
+  return row;
+}
+
+function addThinking() {
+  return addRow('ai', `<div class="bubble thinking"><span>Fetching from ERP</span><span class="thinking-dots"></span></div>`);
+}
+
+function buildStatusCard(pid) {
+  const d = LARAVEL_DATA[pid];
+  if (!d) return `<div class="bubble ai">Access denied — project #${pid} is not in your authorized list.</div>`;
+
+  const badge = d.status === 'delayed'
+    ? `<span class="sbadge bwarn"><i class="bi bi-exclamation-triangle"></i> Delayed ${d.delay}</span>`
+    : `<span class="sbadge bok"><i class="bi bi-check-circle"></i> On Track</span>`;
+
+  const issues = d.issues.length
+    ? `<div class="issues">${d.issues.map(i=>`<div class="issue"><i class="bi bi-exclamation-circle"></i>${i}</div>`).join('')}</div>`
+    : '';
+
+  const budgetColor = d.budget.includes('over') ? 'color:var(--danger)' : 'color:var(--primary)';
+
+  return `
+    <div class="bubble ai">Here's the live status of <strong>${d.name} (Project #${pid})</strong> from AlMnabr ERP:</div>
+    <div class="project-card">
+      <div class="pc-head">
+        <div><div class="pc-title">${d.name}</div><div class="pc-id">Project #${pid} &nbsp;·&nbsp; ${d.contractor}</div></div>
+        ${badge}
+      </div>
+      <div class="pc-body">
+        <div class="prog-header"><span>Overall Progress</span><span>${d.progress}%</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:${d.progress}%"></div></div>
+        <div class="meta-grid">
+          <div class="meta-item"><div class="meta-label">Phase</div><div class="meta-value">${d.phase}</div></div>
+          <div class="meta-item"><div class="meta-label">Due date</div><div class="meta-value">${d.due}</div></div>
+          <div class="meta-item"><div class="meta-label">Budget spent</div><div class="meta-value" style="${budgetColor}">${d.budget}</div></div>
+          <div class="meta-item"><div class="meta-label">Open WIRs</div><div class="meta-value">${d.wirs}</div></div>
+        </div>
+        ${issues}
+      </div>
+    </div>
+    <div class="bubble ai">Would you like to see the <strong>open WIRs</strong>, check the <strong>budget</strong>, or <strong>contact the contractor</strong>?</div>`;
+}
+
+function getReply(msg) {
+  const m = msg.toLowerCase();
+
+  // detect project id
+  const match = msg.match(/\b(42|67|103)\b/);
+  const pid   = match ? parseInt(match[1]) : 42;
+
+  if ((m.includes('status') || m.includes('project')) && !m.includes('wir') && !m.includes('budget') && !m.includes('compare'))
+    return { type:'status', pid };
+
+  if (m.includes('wir'))
+    return { type:'wir', pid };
+
+  if (m.includes('budget'))
+    return { type:'budget', pid };
+
+  if (m.includes('compare') || m.includes('all project'))
+    return { type:'compare' };
+
+  if (m.includes('permit') || m.includes('responsible'))
+    return { type:'permit' };
+
+  return { type:'default' };
+}
+
+function buildReply(intent) {
+  if (intent.type === 'status') return buildStatusCard(intent.pid);
+
+  if (intent.type === 'wir') return `
+    <div class="bubble ai">There are <strong>4 open WIR submissions</strong> for Riyadh Tower:</div>
+    <div class="project-card">
+      <div class="pc-body" style="padding-top:12px">
+        ${[
+          ['WIR-0041','Concrete pour floor 7','bwarn','Pending Review'],
+          ['WIR-0039','Steel frame inspection','bdanger','Rejected'],
+          ['WIR-0038','MEP rough-in floor 6','bok','Approved'],
+        ].map(([id,title,badge,label])=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+            <div style="font-size:12px"><strong>${id}</strong> <span style="color:var(--text-muted)">· ${title}</span></div>
+            <span class="sbadge ${badge}">${label}</span>
+          </div>`).join('')}
+        <div style="padding-top:10px;font-size:12px;color:var(--text-muted)">WIR-0039 needs <strong>resubmission</strong> — missing material test certificates.</div>
+      </div>
+    </div>`;
+
+  if (intent.type === 'budget') return `
+    <div class="bubble ai">Budget breakdown for <strong>Riyadh Tower (#42)</strong>:</div>
+    <div class="project-card">
+      <div class="pc-body">
+        ${[['Allocated budget','SAR 12,400,000',''],['Spent to date','SAR 7,100,000 (57%)','color:var(--primary)'],['Forecast at completion','SAR 13,100,000 ⚠','color:var(--danger)']].map(([l,v,s])=>`
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+            <span style="color:var(--text-muted)">${l}</span><span style="font-weight:600;${s}">${v}</span>
+          </div>`).join('')}
+        <div style="margin-top:12px">
+          <div class="prog-header"><span>Spent</span><span style="color:var(--danger)">SAR 700K over budget</span></div>
+          <div class="prog-track"><div class="prog-fill" style="width:57%;background:var(--danger)"></div></div>
+        </div>
+      </div>
+    </div>`;
+
+  if (intent.type === 'compare') return `
+    <div class="bubble ai">Comparison of your <strong>3 projects</strong>:</div>
+    <div class="project-card">
+      <div class="pc-body">
+        ${[[42,'Riyadh Tower','60','#E84040','Delayed 14d'],[67,'Jeddah Mall','78','#1AAF78','On Track'],[103,'Dammam Bridge','32','#378ADD','On Track']].map(([id,name,prog,col,status])=>`
+          <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+            <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:12px">
+              <strong>${name} <span style="color:var(--text-muted);font-weight:400">#${id}</span></strong>
+              <span style="color:${col};font-weight:600;font-size:11px">${status}</span>
+            </div>
+            <div class="prog-track" style="margin-bottom:0"><div class="prog-fill" style="width:${prog}%;background:${col}"></div></div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:3px">${prog}% complete</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  if (intent.type === 'permit') return `<div class="bubble ai">The permit issue is assigned to <strong>Eng. Khalid Al-Otaibi</strong> (Site Engineer).<br><br>Submitted to the municipality on <strong>12 May 2025</strong> — no response after 19 days (SLA is 14 days). Would you like me to draft a follow-up letter or escalate to the project director?</div>`;
+
+  return `<div class="bubble ai">I'll look that up in the ERP system for you. Give me a moment...</div>`;
+}
+
+function sendText(t) { document.getElementById('chatInput').value = t; sendMessage(); }
+
+function sendMessage() {
+  const inp  = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+
+  addRow('user', text);
+  inp.value = '';
+  inp.style.height = 'auto';
+
+  const thinking = addThinking();
+
+  setTimeout(() => {
+    thinking.remove();
+    const intent  = getReply(text);
+    const html    = buildReply(intent);
+    addRow('ai', html);
+  }, 1000);
+}
+
+function clearChat() {
+  const wrap = document.getElementById('messages');
+  wrap.innerHTML = `
+    <div class="msg-row">
+      <div class="mavatar ai"><i class="bi bi-robot" style="font-size:13px"></i></div>
+      <div class="msg-content" style="max-width:80%">
+        <div class="bubble ai">Chat cleared. How can I help you, <strong>Raja</strong>?</div>
+      </div>
+    </div>`;
+}
+
+function selectProject(id, name, el) {
+  document.querySelectorAll('.proj-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  sendText(`What is the status of project ${id}?`);
+}
+
+const inp = document.getElementById('chatInput');
+inp.addEventListener('keydown', e => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+inp.addEventListener('input', function() { this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,100)+'px'; });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
